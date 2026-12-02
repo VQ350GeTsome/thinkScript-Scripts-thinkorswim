@@ -13,9 +13,9 @@ s.SetLineWeight(1);
 s.SetStyle(Curve.FIRM);
 s.HideBubble();
 
-# 62
-def m_a = MovingAverage(t, p, 62);
-def m_s = StDev(p, 62);
+# 63
+def m_a = MovingAverage(t, p, 63);
+def m_s = StDev(p, 63);
 plot m = (p - m_a) / m_s;
 m.SetDefaultColor(CreateColor(255, 175, 050));
 m.SetLineWeight(1);

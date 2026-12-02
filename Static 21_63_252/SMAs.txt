@@ -9,8 +9,8 @@ s.setLineWeight(1);
 s.setStyle(Curve.FIRM);
 s.hideBubble(); 
 
-# 62
-plot m = movingAverage(t, p, 62);
+# 63
+plot m = movingAverage(t, p, 63);
 m.setDefaultColor(createColor(255, 175, 050));
 m.setLineWeight(1);
 m.setStyle(Curve.FIRM);

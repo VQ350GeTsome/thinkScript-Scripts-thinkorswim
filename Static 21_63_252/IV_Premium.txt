@@ -15,8 +15,8 @@ plot l = iv / l_rv - 1;
 l.SetDefaultColor(CreateColor(255, 100, 100));
 l.HideBubble();
 
-#  62
-def m_rv = StDev(log_returns, 62) * annualize;
+#  63
+def m_rv = StDev(log_returns, 63) * annualize;
 plot m = iv / m_rv - 1;
 m.SetDefaultColor(CreateColor(255, 175, 050));
 m.HideBubble();
