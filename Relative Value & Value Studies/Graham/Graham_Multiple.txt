@@ -1,0 +1,12 @@
+declare lower;
+
+def eps = EarningsPerShareTTM();
+def book = bookValuePerShare();
+def g = sqrt(15 * 1.5 * eps * book);
+
+plot g_multiple = close / g;
+
+# Zero line
+plot zero = 1;
+zero.SetDefaultColor(Color.BLACK);
+zero.SetStyle(Curve.MEDIUM_DASH);

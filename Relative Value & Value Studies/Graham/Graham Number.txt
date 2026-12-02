@@ -1,0 +1,3 @@
+def eps = EarningsPerShareTTM();
+def book = bookValuePerShare();
+plot g = sqrt(15 * 1.5 * eps * book);

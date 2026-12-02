@@ -1,0 +1,10 @@
+declare lower; 
+
+input symbol = "SPX"; 
+
+def o =  open(symbol = symbol);
+def h =  high(symbol = symbol);
+def l =   low(symbol = symbol);
+def c = close(symbol = symbol);
+
+addChart(high = h, low = L, open = o, close = c, type = ChartType.CANDLE ,color.BLACK);
