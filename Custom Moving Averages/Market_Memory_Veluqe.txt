@@ -1,0 +1,37 @@
+#Hint: An upgraded Market Memory average. The recent history of weights is decayed with forgetfulness. Classic Market Memory's weights are linear. So, if you're using length = 252, an event that happened 245 bars ago has the same weight of 2 bars ago. With the Veluqe Market Memory, the longer ago an event happened, the less it matters, determined by forgetfullness.
+
+input price = hlc3; #Hint price: The price to use for the average.
+input length = 63; #Hint length: The length of the moving average.
+input forgetfulness = 0.3334; #Hint forgetfulness: The halflife of the market's memory. So, with the default length = 63 and forgetfulness = 1/3, the Market Memory half life is 21 bars.
+
+def volPower = 0.5;
+def rangePower = 0.5;
+
+# Convert forgetfulness to halflife ...
+def decay = log(2) / (forgetfulness * length); 
+
+def rv = if close > 0 and close[1] > 0 then AbsValue(Log(close / close[1])) else 0;
+
+def avgVolume = Average(volume, length);
+def avgVolatility = Average(rv, length);
+
+def sumW = fold i = 0 to length with wAcc = 0 do
+    wAcc + (
+        Power(if avgVolume > 0 then volume[i] / avgVolume else 1, volPower) *
+        Power(if avgVolatility > 0 then rv[i] / avgVolatility else 1, rangePower) *
+        Exp(-decay * i)
+    )
+;
+
+def sumWP = fold j = 0 to length with pAcc = 0 do
+    pAcc + (
+        Power(if avgVolume > 0 then volume[j] / avgVolume else 1, volPower) *
+        Power(if avgVolatility > 0 then rv[j] / avgVolatility else 1, rangePower) *
+        Exp(-decay * j) *
+        price[j]
+    )
+;
+
+plot MemoryMA = if sumW > 0 then sumWP / sumW else price;
+MemoryMA.SetDefaultColor(createColor(050,150,250));
+MemoryMA.HideBubble();

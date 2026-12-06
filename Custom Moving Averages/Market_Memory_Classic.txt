@@ -1,0 +1,17 @@
+#Hint: A moving average that outputs the most "memorable" price. It's calculating by using a weighted average with the weights being realized volatility & volume (both normalized on their average).
+
+input length = 63; #Hint length: Lookback window.
+input price = hlc3; #Hint price: Price to use.
+
+def rv = StDev(Log(close / close[1]), length) * Sqrt(252);
+def volatility0 = rv;
+def volatility = volatility0 / average(volatility0, length/3);
+
+def volume0 = if isNaN(volume) then 1 else volume;
+def volume = volume0 / average(volume0, length/3);
+
+def w = volatility * volume;
+
+plot market_Memory = sum(price * w, length) / sum(w, length);
+market_Memory.setDefaultColor(createColor(050, 150, 250));
+market_Memory.hideBubble();
