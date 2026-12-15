@@ -1,0 +1,42 @@
+#Hint: Based off of C. Munger's (maybe) 200-Week Moving Average "rule".
+
+declare lower;
+
+input type = averageType.SIMPLE;
+input price = hlc3;
+
+def p = getAggregationPeriod();
+
+def l = 
+    if p <= aggregationPeriod.DAY then
+        252*4
+    else if p == aggregationPeriod.WEEK then
+        52*4
+    else if p == aggregationPeriod.MONTH then
+        12*4
+    else if p == aggregationPeriod.QUARTER then
+        16
+    else if p == aggregationPeriod.YEAR then
+        4
+    else
+        Double.NaN
+;
+
+input color_test = yes; #Hint color_test: Just something cool.
+
+def FYrMA = movingAverage(type, price, l);
+def FYrSd = stDev(price, l);
+
+plot FYrMA_Z = close / FYrSd - 1;
+FYrMA_Z.setDefaultColor(createColor(212,175,055));
+FYrMA_Z.setLineWeight(2);
+addCloud(FYrMA_Z, 0, createColor(255,204,000), createColor(255,204,000));
+
+input show_percent_premium = no;
+
+plot FYrMA_prem = if show_percent_premium then close / FYrMA - 1 else Double.NaN;
+FYrMA_prem.setDefaultColor(color.RED);
+
+# Zero line
+plot zero =  0;
+zero.SetDefaultColor(Color.BLACK);

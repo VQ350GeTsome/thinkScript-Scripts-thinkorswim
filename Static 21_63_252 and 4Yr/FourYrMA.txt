@@ -1,0 +1,34 @@
+#Hint: Based off of C. Munger's (maybe) 200-Week Moving Average "rule".
+
+input type = averageType.SIMPLE;
+input price = hlc3;
+
+def p = getAggregationPeriod();
+
+def l = 
+    if p <= aggregationPeriod.DAY then
+        252*4
+    else if p == aggregationPeriod.WEEK then
+        52*4
+    else if p == aggregationPeriod.MONTH then
+        12*4
+    else if p == aggregationPeriod.QUARTER then
+        16
+    else if p == aggregationPeriod.YEAR then
+        4
+    else
+        Double.NaN
+;
+
+input color_test = yes; #Hint color_test: Just something cool.
+
+plot FYrMA0 = movingAverage(type, price, l);
+FYrMA0.hideBubble();
+plot FYrMA1 = if color_test then FYrMA0 else Double.NaN;
+FYrMA1.hideBubble();
+
+# Make it gold ...
+FyrMA0.setDefaultColor(createColor(212,175,055));
+FYrMA0.setLineWeight(1);
+FYrMA1.setDefaultColor(createColor(255,204,000));
+FYrMA1.setLineWeight(3);

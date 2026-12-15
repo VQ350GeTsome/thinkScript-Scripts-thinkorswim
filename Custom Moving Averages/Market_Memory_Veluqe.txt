@@ -1,14 +1,14 @@
 #Hint: An upgraded Market Memory average. The recent history of weights is decayed with forgetfulness. Classic Market Memory's weights are linear. So, if you're using length = 252, an event that happened 245 bars ago has the same weight of 2 bars ago. With the Veluqe Market Memory, the longer ago an event happened, the less it matters, determined by forgetfullness.
 
 input price = hlc3; #Hint price: The price to use for the average.
-input length = 63; #Hint length: The length of the moving average.
-input forgetfulness = 0.3334; #Hint forgetfulness: The halflife of the market's memory. So, with the default length = 63 and forgetfulness = 1/3, the Market Memory half life is 21 bars.
+input length = 252; #Hint length: The length of the moving average.
+input forgetfulness = 12; #Hint forgetfulness: The halflife of the market's memory. So, with the default length = 252 and forgetfulness = 12, the Market Memory half life is 252/12, which is 21 bars.
 
 def volPower = 0.5;
 def rangePower = 0.5;
 
 # Convert forgetfulness to halflife ...
-def decay = log(2) / (forgetfulness * length); 
+def decay = (log(2) / length)*forgetfulness; 
 
 def rv = if close > 0 and close[1] > 0 then AbsValue(Log(close / close[1])) else 0;
 
