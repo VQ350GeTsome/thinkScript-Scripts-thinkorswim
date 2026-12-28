@@ -1,0 +1,6 @@
+declare lower;
+
+def v = volume;
+def up = close > close[1];
+def BSV0 = if up then BSV0[1] + v else BSV0[1] - v;
+plot BSV = BSV0;
