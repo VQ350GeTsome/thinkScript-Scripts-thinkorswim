@@ -54,7 +54,7 @@ def ystd = Sqrt(yvar);
 def corcoeff = cov / (xstd * ystd);
 def beta = ystd / xstd;
 def m = corcoeff * beta;
-def b = ymean - (xmean * m);
+def b = ymean[oosp] - (xmean[oosp] * m);
 
 def pred = Exp(m * x + b);
 plot pred_plot = if show_line then pred else Double.NaN;

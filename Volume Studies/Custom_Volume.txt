@@ -1,0 +1,28 @@
+declare lower;
+
+input dollar_volume = no;
+input price_for_dollar_volume = hl2;
+
+plot vol = if dollar_volume then price_for_dollar_volume * volume else volume;
+vol.setPaintingStrategy(PaintingStrategy.HISTOGRAM);
+vol.setDefaultColor(Color.DARK_GRAY);
+
+plot s = average(vol, 21);
+plot m = average(vol, 62);
+plot l = average(vol, 252);
+
+
+s.SetDefaultColor(CreateColor(025, 150, 025));
+s.SetLineWeight(1);
+s.SetStyle(Curve.FIRM);
+s.HideBubble();
+
+m.SetDefaultColor(CreateColor(255, 175, 050));
+m.SetLineWeight(1);
+m.SetStyle(Curve.FIRM);
+m.HideBubble();
+
+l.SetDefaultColor(CreateColor(255, 100, 100));
+l.SetLineWeight(1);
+l.SetStyle(Curve.FIRM);
+l.HideBubble();

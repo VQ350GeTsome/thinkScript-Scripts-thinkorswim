@@ -1,0 +1,77 @@
+declare lower;
+
+#Hint: Uses a linear regression to predict what the change should be for the symbol on the chart. <br>Beware of Dividends : The ex-date is an easy explaination for the unexplained change.
+
+# Regression Settings ...
+input symbol = "SPX"; #Hint symbol: Other stock, ETF, futures contract, index, or whatever to use to predict the unexplained change.
+input window = 252; #Hint window: Lookback window for data. Recommended to be above 252 (1 Trading Year). This is what the model will be traded on. The window does NOT include today. So a window of 252 will use a bar from 253 trading days ago.
+input extra_out_of_sample_push = 0; #Hint extra_out_of_sample_push: The model is, by default, trained on the last "window" days to then predict today. But, if you would like you can add more days to not include. So: by default it's [-window, yesterday] but you can do [-window - extra, yesterday - extra]. For example: A window of 252 would be: [-253, -1], but if you add 20 days it would be: [-273, -21].
+def oosp = max(extra_out_of_sample_push+1,1);
+
+# Predicted Value Line Settings ...
+input show_line = yes; #Hint show_line: Show history of predicted values.
+input show_extrapolation = no; #Hint show_extrapolation: Change the color of the predicted value line to show when the model is extrapolating versus interpolating.
+
+# Label Settings ...
+input show_predicted_change_label = yes; #Hint show_predicted_change_label: Creates a Label to display the Predicted Change.
+input show_real_change_label = yes; #Hint show_real_change_label: Creates a Label to display the Real Change.
+
+# Make sure the period is at least a DAY.
+def p = if GetAggregationPeriod() < AggregationPeriod.DAY then AggregationPeriod.DAY else GetAggregationPeriod();
+
+def p_x = close(symbol = symbol, period = p);
+def p_y = close(period = p);
+def x = Log(p_x / p_x[1]);
+def y = Log(p_y / p_y[1]);
+
+def xmean = Average(x, window);
+def ymean = Average(y, window);
+
+def xdist = x - xmean;
+def ydist = y - ymean;
+
+def cov0 = (
+    fold i0 = oosp to window + oosp with n0 = 0 do
+        n0 + ((x[i0] - xmean[oosp]) * (y[i0] - ymean[oosp]))
+);
+
+def cov = (cov0) / (window - 1);
+
+def xdistsumsqr = (
+    fold i1 = oosp to window + oosp with n1 = 0 do
+        n1 + ((x[i1] - xmean[oosp]) * (x[i1] - xmean[oosp]))
+);
+def ydistsumsqr = (
+    fold i2 = oosp to window + oosp with n2 = 0 do
+        n2 + ((y[i2] - ymean[oosp]) * (y[i2] - ymean[oosp]))
+);
+def xvar = xdistsumsqr / (window - 1);
+def yvar = ydistsumsqr / (window - 1);
+
+def xstd = Sqrt(xvar);
+def ystd = Sqrt(yvar);
+
+def corcoeff = cov / (xstd * ystd);
+def beta = ystd / xstd;
+def m = corcoeff * beta;
+def b = ymean[oosp] - (xmean[oosp] * m);
+
+def pred_change = Exp(m * x + b) - 1;
+def real_change = p_y / p_y[1] - 1;
+
+input show_changes = no; #Hint show_changes: Show the Real Change and Predicted Change instead of just Unexplained Change.
+plot unexplained = if !show_changes then real_change - pred_change else Double.NaN;
+plot pred_change_p = if show_changes then pred_change else Double.NaN;
+plot real_change_p = if show_changes then real_change else Double.NaN;
+pred_change_p.setDefaultColor(createColor(050,150,250));
+real_change_p.setDefaultColor(createColor(250,150,050));
+unexplained.setDefaultColor(createColor(050,150,250));
+
+# Labels ...
+AddLabel(show_predicted_change_label, "Predicted Change: " + (Round(100*pred_change, 2)) + "%", Color.BLACK, Location.TOP_LEFT);
+AddLabel(show_real_change_label, "Real Change: " + (Round(100*real_change, 2)) + "%", Color.BLACK, Location.TOP_LEFT);
+
+# Zero line
+plot zero =  0;
+zero.SetDefaultColor(Color.BLACK);
+zero.SetStyle(Curve.MEDIUM_DASH);
